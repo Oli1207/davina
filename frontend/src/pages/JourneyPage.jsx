@@ -14,6 +14,19 @@ import { Button, Gauge, Loading, Sheet, Textarea } from '../components/ui';
 import { StartSheet } from './Journeys';
 import { BookRow } from './Library';
 
+/** Une ligne d'étape ; une adresse web (ressource gratuite) devient un lien qui s'ouvre à part. */
+function StepLine({ text }) {
+  const m = text.match(/https?:\/\/\S+/);
+  if (!m) return text;
+  const label = text.slice(0, m.index).replace(/[\s:—-]+$/, '');
+  return (
+    <>
+      {label && `${label} `}
+      <a href={m[0]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-rouge underline underline-offset-2 [overflow-wrap:anywhere]">Ouvrir ↗</a>
+    </>
+  );
+}
+
 export default function JourneyPage() {
   const { id } = useParams();
   const { data: journey, isLoading, isFetched } = useQuery({
@@ -80,7 +93,7 @@ export default function JourneyPage() {
               {isNow && <span className="shrink-0 rounded-full bg-rouge px-2 py-0.5 text-xs font-bold text-white">En ce moment</span>}
             </div>
             {s.starts_on && <p className="text-xs text-muted">{shortDate(s.starts_on)} → {shortDate(s.ends_on)}</p>}
-            {s.about && <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm">{s.about.split('\n').filter(Boolean).map((l) => <li key={l}>{l}</li>)}</ul>}
+            {s.about && <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm">{s.about.split('\n').filter(Boolean).map((l) => <li key={l}><StepLine text={l} /></li>)}</ul>}
             {sd.length > 0 && (
               <div className="mt-3 space-y-2 border-t border-line pt-3">
                 <p className="field-label !mb-0">Livrable{sd.length > 1 ? 's' : ''}</p>

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Droplet, Feather, HandHeart, HeartHandshake, Lightbulb, Mic, NotebookPen, Plus, Siren, Square, Timer } from 'lucide-react';
+import { BookOpen, Droplet, Feather, HandHeart, HeartHandshake, Lightbulb, Mic, NotebookPen, Plus, Siren, Smartphone, Square, Timer } from 'lucide-react';
 import { useRows, useSave } from '../hooks/useData';
-import { useUserDomains } from '../hooks/useLife';
+import { useToday, useUserDomains } from '../hooks/useLife';
 import { useJourneys } from '../hooks/useJourneys';
 import { DOMAIN, KINDS } from '../data/domains';
-import { addDays, today } from '../lib/dates';
+import { addDays, clock, nowMin, today } from '../lib/dates';
 import { toast } from './toast';
 import { Button, Chips, Field, Input, Sheet, Textarea } from './ui';
 
@@ -21,6 +21,7 @@ const ACTIONS = [
   { key: 'priere', label: 'Sujet de prière', icon: HandHeart },
   { key: 'devoir', label: 'Un devoir', icon: NotebookPen },
   { key: 'eau', label: '+1 verre d\'eau', icon: Droplet },
+  { key: 'scroll', label: 'Envie de scroller', icon: Smartphone },
   { key: 'sos', label: 'SOS envie', icon: Siren, to: '/corps?onglet=sucre&sos=1' },
   { key: 'lecture', label: 'Pages lues', icon: BookOpen },
   { key: 'rencontre', label: 'Une rencontre', icon: HeartHandshake, to: '/service?onglet=terrain' },
@@ -74,6 +75,7 @@ export default function QuickAdd() {
         {form === 'priere' && <QuickForm table="prayer_requests" fields={[['title', 'Je prie pour…']]} extra={{}} done="Sujet ajouté" onDone={close} />}
         {form === 'devoir' && <QuickForm table="assignments" fields={[['title', 'Quoi'], ['due_on', 'À rendre le', 'date']]} extra={{ est_min: 60 }} defaults={{ due_on: addDays(today(), 7) }} done="Devoir ajouté" onDone={close} />}
         {form === 'lecture' && <PagesForm onDone={close} />}
+        {form === 'scroll' && <ScrollSos onDone={close} />}
       </Sheet>
     </>
   );
@@ -193,5 +195,48 @@ function NoteForm({ onDone }) {
         <Button type="submit" size="lg" className="flex-1" loading={save.isPending} disabled={!body.trim()}>Enregistrer</Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Envie de scroller : 10 minutes pour laisser passer l'envie, avec la tâche du moment sous les yeux.
+ * Le compte à rebours part d'une heure fixe : il reste juste même si l'app passe en arrière-plan.
+ */
+function ScrollSos({ onDone }) {
+  const navigate = useNavigate();
+  const { timed } = useToday();
+  const [end] = useState(() => Date.now() + 10 * 60 * 1000);
+  const [left, setLeft] = useState(600);
+  useEffect(() => {
+    const t = setInterval(() => setLeft(Math.max(0, (end - Date.now()) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [end]);
+
+  const now = nowMin();
+  const open = timed.filter((i) => i.type === 'habit' && !i.checkin);
+  const task = open.find((i) => i.at <= now && now < i.at + Math.max(30, i.habit.duration_min || 0)) || open.find((i) => i.at > now);
+
+  return (
+    <div className="space-y-4">
+      <div className="red-block p-5 text-center">
+        <p className="font-display text-5xl font-extrabold num" aria-live="off">{clock(left)}</p>
+        <p className="mt-1 text-sm opacity-95">{left > 0 ? "Une envie passe souvent en quelques minutes. Tiens jusqu'au bout." : "C'est passé. Tu as tenu."}</p>
+      </div>
+      <ol className="list-decimal space-y-1 pl-5 text-sm">
+        <li>Pose le téléphone face contre la table, ou dans une autre pièce.</li>
+        <li>Bois un verre d'eau et respire lentement cinq fois.</li>
+        <li>Fais seulement la version 2 minutes de ta tâche.</li>
+      </ol>
+      {task && (
+        <div className="card p-3">
+          <p className="field-label !mb-0.5">{task.at <= now ? 'Ta tâche maintenant' : 'Ta prochaine tâche'}</p>
+          <p className="font-bold">{task.habit.title}</p>
+          {task.habit.min_version && <p className="text-sm text-muted">Version 2 minutes : {task.habit.min_version}</p>}
+        </div>
+      )}
+      <Button size="lg" className="w-full" onClick={() => { toast("Bravo, retour à l'essentiel ✓"); onDone(); navigate('/'); }}>
+        {task ? "J'y vais" : 'Je retourne à mes actions'}
+      </Button>
+    </div>
   );
 }

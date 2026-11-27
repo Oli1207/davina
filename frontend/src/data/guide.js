@@ -34,11 +34,12 @@ export const GUIDE = [
   {
     key: 'capture',
     title: 'Le bouton rouge + (ajouter en deux taps)',
-    intro: 'Toujours visible, sur tous les écrans. Neuf actions rapides.',
+    intro: 'Toujours visible, sur tous les écrans. Dix actions rapides.',
     steps: [
       ['Une idée, un mot, un sujet de prière, un devoir', 'Touche le +, choisis, écris : c\'est gardé. Pour une idée, tu peux aussi dicter à la voix (si ton navigateur le permet).'],
       ['+1 verre d\'eau, pages lues', 'Un tap pour l\'eau du jour ; pour la lecture, tu choisis ton livre en cours et tu dis combien de pages.'],
       ['SOS envie, une rencontre, étudier', 'Ces trois-là t\'emmènent directement au bon écran.'],
+      ['Envie de scroller', 'Un compte à rebours de 10 minutes pour laisser passer l\'envie, avec ta tâche du moment sous les yeux. Le soir, note tes minutes de réseaux au bilan : la courbe est dans Semaine → Progrès.'],
       ['Classer une idée, si tu veux', 'Type (idée, leçon, victoire…), domaine et parcours sont facultatifs. Une note non classée se range plus tard dans le Journal (menu).'],
       ['Partager', 'Coche « Partager avec mon binôme » pour qu\'il ou elle voie cette note. Sinon, elle reste privée.'],
       ['Retrouver', 'Plus tard, dans le Journal (menu en haut de l\'écran Jour) : recherche par mot, filtre par domaine.'],

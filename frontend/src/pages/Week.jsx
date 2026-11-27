@@ -107,6 +107,8 @@ function Progress({ monday, days, habits, checks }) {
         })}
       </section>
 
+      <ScreenTime days={days} />
+
       {habits.some(isWeekly) && (
         <section>
           <SectionTitle>Plusieurs fois par semaine</SectionTitle>
@@ -124,6 +126,39 @@ function Progress({ monday, days, habits, checks }) {
         </section>
       )}
     </div>
+  );
+}
+
+/** Minutes sur les réseaux, notées au bilan du soir : une barre par jour. Cachée tant que rien n'est noté. */
+function ScreenTime({ days }) {
+  const now = today();
+  const { data: logs = [] } = useRows('day_logs', { key: ['reseaux', days[0]], build: (q) => q.gte('day', days[0]).lte('day', days[6]) });
+  const by = new Map(logs.filter((l) => l.screen_min != null).map((l) => [l.day, l.screen_min]));
+  if (!by.size) return null;
+  const max = Math.max(60, ...by.values());
+  const avg = Math.round([...by.values()].reduce((a, b) => a + b, 0) / by.size);
+  const fmt = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`);
+  return (
+    <section>
+      <SectionTitle>Réseaux sociaux</SectionTitle>
+      <div className="card p-4">
+        <p className="mb-3 text-sm text-muted">En moyenne <b className="text-ink">{fmt(avg)}</b> par jour noté.</p>
+        <div className="grid h-28 grid-cols-7 items-end gap-2">
+          {days.map((d) => {
+            const m = by.get(d);
+            return (
+              <div key={d} className="flex h-full flex-col items-center gap-1" aria-label={`${dayName(d)} : ${m == null ? 'non noté' : fmt(m)}`}>
+                <span className="text-[0.65rem] font-semibold text-muted num">{m ?? ''}</span>
+                <div className="flex min-h-0 w-full flex-1 items-end">
+                  <span className={clsx('w-full rounded-t-[0.25rem]', m == null ? 'h-1 bg-line' : 'bg-rouge')} style={m != null ? { height: `${Math.max(4, (m / max) * 100)}%` } : undefined} />
+                </div>
+                <span className={clsx('text-[0.7rem] font-bold uppercase', d === now ? 'text-rouge' : 'text-muted')}>{dayShort(weekday(d)).slice(0, 1)}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
 
